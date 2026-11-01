@@ -128,7 +128,7 @@ class Kuroshiro {
      * @param {Object} [options] Settings Object
      * @param {string} [options.to="hiragana"] Target syllabary ["hiragana"|"katakana"|"romaji"]
      * @param {string} [options.mode="normal"] Convert mode ["normal"|"spaced"|"okurigana"|"furigana"]
-     * @param {string} [options.romajiSystem="hepburn"] Romanization System ["nippon"|"passport"|"hepburn"]
+     * @param {string} [options.romajiSystem="hepburn"] Romanization System ["nippon"|"passport"|"hepburn"|"jis"]
      * @param {string} [options.delimiter_start="("] Delimiter(Start)
      * @param {string} [options.delimiter_end=")"] Delimiter(End)
      * @returns {Promise} Promise object represents the result of conversion
@@ -172,7 +172,8 @@ class Kuroshiro {
                         return [token.surface_form, type === 0 ? 1 : type, token.reading, reading];
                     });
                     const grouped = mergeKanaNotations(notations, options.romajiSystem);
-                    const readings = romanizeReadings(grouped.map(notation => notation[3]), options.romajiSystem);
+                    const toBeRomanized = grouped.map(notation => options.romajiSystem === ROMANIZATION_SYSTEM.JIS ? notation[2] : notation[3]);
+                    const readings = romanizeReadings(toBeRomanized, options.romajiSystem);
                     return readings.join(options.mode === "spaced" ? " " : "");
                 }
                 case "hiragana":
@@ -323,7 +324,8 @@ class Kuroshiro {
                     return result;
                 case "romaji": {
                     const romajiNotations = mergeKanaNotations(notations, options.romajiSystem);
-                    const readings = romanizeReadings(romajiNotations.map(notation => notation[3]), options.romajiSystem);
+                    const toBeRomanized = romajiNotations.map(notation => options.romajiSystem === ROMANIZATION_SYSTEM.JIS ? notation[2] : notation[3]);
+                    const readings = romanizeReadings(toBeRomanized, options.romajiSystem);
                     if (options.mode === "okurigana") {
                         for (let n2 = 0; n2 < romajiNotations.length; n2++) {
                             if (romajiNotations[n2][1] !== 1) {
